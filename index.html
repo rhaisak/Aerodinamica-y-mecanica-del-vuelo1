@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Aerodinámica y Mecánica del Vuelo – Set 1</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f4f4f4;padding:20px}
+.container{max-width:1100px;margin:auto;background:#fff;padding:20px;border-radius:8px}
+h1{text-align:center}
+.question{margin-bottom:16px}
+.options button{display:block;width:100%;margin:4px 0;padding:10px;border:1px solid #ccc;border-radius:5px;cursor:pointer;background:#eee;text-align:left}
+.options button.correct{background:#c8f7c5;border-color:#2ecc71}
+.options button.wrong{background:#f7c5c5;border-color:#e74c3c}
+.explanation{font-size:.9em;margin-top:5px}
+#score{font-weight:bold;margin:15px 0}
+#final{display:none;text-align:center}
+#finish{background:#333;color:#fff;padding:10px 20px;border:none;border-radius:5px;cursor:pointer}
+</style>
+</head>
+
+<body>
+<div class="container">
+<h1>Aerodinámica y Mecánica del Vuelo – Test (50 preguntas)</h1>
+<div id="score">Aciertos: 0 | Errores: 0</div>
+<div id="quiz"></div>
+<button id="finish" onclick="finishTest()">Finalizar test</button>
+<div id="final"></div>
+</div>
+
+<script>
+const questions = [
+{q:"1. El principio de Bernoulli establece que:",a:["Mayor presión implica mayor velocidad","Presión y velocidad son independientes","A mayor velocidad menor presión","La densidad no influye"],c:2,e:"Relación inversa P–V."},
+{q:"2. En un tubo Venturi, la sección más estrecha presenta:",a:["Menor velocidad y mayor presión","Mayor velocidad y menor presión","Igual velocidad","Igual presión"],c:1,e:"Aplicación directa de Bernoulli."},
+{q:"3. La atmósfera estándar ISA define al nivel del mar:",a:["0 ºC y 1000 hPa","15 ºC y 1013 hPa","20 ºC y 1013 hPa","15 ºC y 1000 hPa"],c:1,e:"Valores de referencia OACI."},
+{q:"4. El gradiente térmico ISA es:",a:["1 ºC/1000 ft","2 ºC/1000 ft","6,5 ºC/1000 ft","Constante"],c:1,e:"Hasta 36 000 ft."},
+{q:"5. Por encima de 36 000 ft en ISA la temperatura:",a:["Sigue bajando","Aumenta","Se mantiene constante","Es irrelevante"],c:2,e:"-56 ºC."},
+
+{q:"6. La altitud de presión es:",a:["Altura real sobre el mar","Altura con QNH","Altura con 1013 hPa","Altura densidad"],c:2,e:"Altímetro ajustado a 1013."},
+{q:"7. La altitud densidad aumenta cuando:",a:["Baja la temperatura","Aumenta la densidad","Aumentan temperatura y altitud","Aumenta la presión"],c:2,e:"Peor performance."},
+{q:"8. Una alta altitud densidad provoca:",a:["Mejor despegue","Más sustentación","Menor rendimiento","Menor velocidad de pérdida"],c:2,e:"Clave operativa."},
+{q:"9. La velocidad verdadera (TAS) es:",a:["Indicada por el ASI","Respecto al suelo","Respecto al aire","Igual a GS"],c:2,e:"Definición básica."},
+{q:"10. IAS es:",a:["TAS corregida","Velocidad indicada sin correcciones","Velocidad real","Velocidad con viento"],c:1,e:"Lectura directa."},
+
+{q:"11. CAS es IAS corregida por:",a:["Viento","Errores de instrumento y posición","Densidad","Compresibilidad"],c:1,e:"Correcciones básicas."},
+{q:"12. EAS es CAS corregida por:",a:["Viento","Temperatura","Compresibilidad","Altitud"],c:2,e:"Importante a alta velocidad."},
+{q:"13. GS resulta de:",a:["IAS + viento","TAS + viento","CAS + viento","EAS + viento"],c:1,e:"Suma vectorial."},
+{q:"14. El número Mach es:",a:["IAS / c","TAS / c","GS / c","CAS / c"],c:1,e:"Relación con velocidad del sonido."},
+{q:"15. Los errores de compresibilidad aparecen:",a:["A baja velocidad","Por debajo de 100 kt","Por encima de 250 kt","Solo en reactores"],c:2,e:"Dato examen."},
+
+{q:"16. En vuelo recto y nivelado:",a:["Empuje = peso","Sustentación = peso","Resistencia = peso","Empuje = sustentación"],c:1,e:"Equilibrio básico."},
+{q:"17. La sustentación depende de:",a:["Peso","Velocidad, densidad y superficie","Solo del ángulo de ataque","Empuje"],c:1,e:"Ecuación L."},
+{q:"18. La resistencia inducida:",a:["Disminuye con velocidad","Aumenta con velocidad","Es independiente","Desaparece en crucero"],c:0,e:"Inversa a V²."},
+{q:"19. La resistencia parásita:",a:["Disminuye con velocidad","Aumenta con velocidad","Depende del peso","No existe"],c:1,e:"Dominante a alta V."},
+{q:"20. El empuje actúa generalmente:",a:["Vertical","Perpendicular al ala","Paralelo al eje longitudinal","Siempre inclinado"],c:2,e:"Regla general."},
+
+{q:"21. Los vórtices de punta de ala se originan por:",a:["Empuje","Peso","Diferencia de presiones","Efecto suelo"],c:2,e:"Alta presión → baja presión."},
+{q:"22. La intensidad del vórtice es mayor cuando el avión es:",a:["Ligero y rápido","Pesado y lento","Ligero y lento","Pesado y rápido"],c:1,e:"Trampa clásica."},
+{q:"23. El mayor riesgo de estela turbulenta es:",a:["Pérdida de velocidad","Balanceo inducido","Pérdida de empuje","Guiñada"],c:1,e:"Mandos pueden no compensar."},
+{q:"24. El efecto suelo produce:",a:["Más resistencia","Menos sustentación","Más sustentación y menos resistencia","Pérdida de control"],c:2,e:"Cerca del suelo."},
+{q:"25. El efecto suelo es mayor cuanto:",a:["Más alto el avión","Mayor envergadura","Menor peso","Mayor velocidad"],c:1,e:"Relación directa."},
+
+{q:"26. El factor de carga se mide en:",a:["Nudos","Mach","Gs","Kg"],c:2,e:"Aceleración g."},
+{q:"27. En un viraje nivelado:",a:["La sustentación disminuye","El peso aumenta","La sustentación debe aumentar","El empuje es irrelevante"],c:2,e:"Componente vertical."},
+{q:"28. La pérdida ocurre cuando:",a:["Se reduce la velocidad","Se supera el ángulo crítico","Falla el motor","Se reduce el empuje"],c:1,e:"No depende solo de V."},
+{q:"29. La velocidad de pérdida aumenta con:",a:["Menor peso","Menor densidad","Mayor densidad","Menor altitud"],c:1,e:"Clave ISA."},
+{q:"30. El aviso de pérdida debe aparecer:",a:["En la pérdida","7% antes de la pérdida","Después de la pérdida","Solo visual"],c:1,e:"Stick shaker."},
+
+{q:"31. El Mach crítico es:",a:["Mach máximo","Mach de crucero","Mach al que aparece onda de choque","Mach de pérdida"],c:2,e:"Inicio de compresibilidad."},
+{q:"32. El Coffin Corner aparece:",a:["A baja altitud","A gran altitud","En aproximación","En despegue"],c:1,e:"Margen mínimo."},
+{q:"33. Para evitar el Coffin Corner se debe:",a:["Acelerar","Subir","Descender","Reducir peso"],c:2,e:"Aumentar margen."},
+{q:"34. Un perfil simétrico a 0º AoA:",a:["Genera sustentación","No genera sustentación","Entra en pérdida","Aumenta resistencia"],c:1,e:"Definición."},
+{q:"35. El alargamiento del ala es:",a:["Cuerda/envergadura","Envergadura/cuerda media","Superficie/cuerda","Peso/cuerda"],c:1,e:"Relación geométrica."},
+
+{q:"36. Un ala con alto alargamiento:",a:["Tiene más resistencia inducida","Tiene menos resistencia inducida","Es más pesada","Es más corta"],c:1,e:"Planeadores."},
+{q:"37. La flecha positiva implica alas:",a:["Hacia delante","Hacia atrás","Rectas","En V"],c:1,e:"Reactores."},
+{q:"38. El diedro positivo aumenta:",a:["Velocidad","Estabilidad lateral","Resistencia","Empuje"],c:1,e:"Estabilidad."},
+{q:"39. El eje longitudinal controla:",a:["Cabeceo","Guiñada","Alabeo","Ascenso"],c:2,e:"Roll."},
+{q:"40. El eje lateral controla:",a:["Guiñada","Cabeceo","Alabeo","Viraje"],c:1,e:"Pitch."},
+
+{q:"41. El timón de dirección controla:",a:["Cabeceo","Alabeo","Guiñada","Altitud"],c:2,e:"Yaw."},
+{q:"42. Los flaps sirven para:",a:["Reducir resistencia","Aumentar CLmax","Reducir peso","Aumentar empuje"],c:1,e:"Hipersustentadores."},
+{q:"43. Los slats están situados en:",a:["Borde de salida","Extradós","Borde de ataque","Fuselaje"],c:2,e:"Borde de ataque."},
+{q:"44. Los spoilers aumentan:",a:["Sustentación","Resistencia","Empuje","Estabilidad"],c:1,e:"Aerofreno."},
+{q:"45. El trim tab sirve para:",a:["Aumentar CL","Reducir esfuerzo del piloto","Aumentar potencia","Mejorar visibilidad"],c:1,e:"Compensación."},
+
+{q:"46. V1 es:",a:["Velocidad de rotación","Velocidad de decisión","Velocidad de despegue","Velocidad de seguridad"],c:1,e:"Antes/continuar."},
+{q:"47. VR es:",a:["Velocidad mínima","Velocidad de rotación","Velocidad de ascenso","Velocidad de parada"],c:1,e:"Inicio de rotación."},
+{q:"48. V2 es:",a:["Velocidad de pérdida","Velocidad de seguridad","Velocidad de toma","Velocidad de parada"],c:1,e:"A 35 ft."},
+{q:"49. El hidroplaneo ocurre cuando:",a:["Las ruedas giran más","Se pierde contacto","Las ruedas dejan de girar","Se activa reversa"],c:2,e:"Pista mojada."},
+{q:"50. El objetivo final de la aerodinámica aplicada al vuelo es:",a:["Velocidad","Eficiencia","Control y seguridad","Consumo"],c:2,e:"Pregunta típica ENAIRE."}
+];
+
+let score=0, errors=0;
+const quiz=document.getElementById("quiz");
+
+questions.forEach(q=>{
+const div=document.createElement("div");
+div.className="question";
+div.innerHTML=`<p><b>${q.q}</b></p>`;
+const opts=document.createElement("div");
+opts.className="options";
+q.a.forEach((opt,j)=>{
+const b=document.createElement("button");
+b.innerText=String.fromCharCode(97+j)+") "+opt;
+b.onclick=()=>{
+if(b.classList.contains("correct")||b.classList.contains("wrong")) return;
+if(j===q.c){ b.classList.add("correct"); score++; }
+else{ b.classList.add("wrong"); errors++; opts.children[q.c].classList.add("correct"); }
+document.getElementById("score").innerText=`Aciertos: ${score} | Errores: ${errors}`;
+const exp=document.createElement("div");
+exp.className="explanation";
+exp.innerText=q.e;
+div.appendChild(exp);
+};
+opts.appendChild(b);
+});
+div.appendChild(opts);
+quiz.appendChild(div);
+});
+
+function finishTest(){
+const nota=Math.max(0, score - errors*0.33).toFixed(2);
+const final=document.getElementById("final");
+final.style.display="block";
+final.innerHTML=`<h2>Resultado final</h2><p><b>${nota} / 50</b></p><p><b>${nota>=25?"APROBADO":"SUSPENSO"}</b></p>`;
+}
+</script>
+</body>
+</html>
